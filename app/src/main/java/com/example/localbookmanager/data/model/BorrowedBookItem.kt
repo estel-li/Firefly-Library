@@ -6,6 +6,7 @@ data class BorrowedBookItem(
     val barcode: String,
     val title: String,
     val author: String?,
+    val remark: String?,
     val school: String,
     val borrowerName: String,
     val className: String,

@@ -60,6 +60,7 @@ fun AddBookRoute(
         onBarcodeChange = viewModel::onBarcodeChange,
         onTitleChange = viewModel::onTitleChange,
         onAuthorChange = viewModel::onAuthorChange,
+        onRemarkChange = viewModel::onRemarkChange,
         onSave = viewModel::save,
         onOpenScanner = onOpenScanner
     )
@@ -71,6 +72,7 @@ fun AddBookScreen(
     onBarcodeChange: (String) -> Unit,
     onTitleChange: (String) -> Unit,
     onAuthorChange: (String) -> Unit,
+    onRemarkChange: (String) -> Unit,
     onSave: () -> Unit,
     onOpenScanner: () -> Unit
 ) {
@@ -110,6 +112,13 @@ fun AddBookScreen(
             modifier = Modifier.fillMaxWidth(),
             label = { Text("作者（选填）") },
             singleLine = true
+        )
+        OutlinedTextField(
+            value = uiState.remark,
+            onValueChange = onRemarkChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("备注（选填）") },
+            minLines = 2
         )
         ErrorText(text = uiState.errorMessage)
         Button(

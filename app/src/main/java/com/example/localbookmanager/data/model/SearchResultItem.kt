@@ -5,6 +5,7 @@ data class SearchResultItem(
     val barcode: String,
     val title: String,
     val author: String?,
+    val remark: String?,
     val recordId: Long?,
     val school: String?,
     val borrowerName: String?,

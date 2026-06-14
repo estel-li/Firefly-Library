@@ -14,5 +14,6 @@ data class BookEntity(
     val barcode: String,
     val title: String,
     val author: String? = null,
+    val remark: String? = null,
     val createdAtEpochMillis: Long
 )

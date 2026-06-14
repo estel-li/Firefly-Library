@@ -46,6 +46,9 @@ fun BorrowedBookList(
                         Text(item.title, fontWeight = FontWeight.SemiBold)
                         Text("条码：${item.barcode}")
                         Text("作者：${item.author ?: "未填写"}")
+                        if (!item.remark.isNullOrBlank()) {
+                            Text("备注：${item.remark}")
+                        }
                         Text("借书人：${item.school} / ${item.borrowerName} / ${item.className}")
                         Text("借书日期：${DateUtils.formatEpochDay(item.borrowDateEpochDay)}")
                         Text("应还日期：${DateUtils.formatEpochDay(item.dueDateEpochDay)}")

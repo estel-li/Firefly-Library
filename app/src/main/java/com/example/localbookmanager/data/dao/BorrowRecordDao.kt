@@ -27,6 +27,9 @@ interface BorrowRecordDao {
     @Query("SELECT * FROM borrow_records WHERE id = :recordId LIMIT 1")
     suspend fun getById(recordId: Long): BorrowRecordEntity?
 
+    @Query("DELETE FROM borrow_records WHERE bookId = :bookId")
+    suspend fun deleteByBookId(bookId: Long): Int
+
     @Query(
         """
         UPDATE borrow_records
@@ -62,6 +65,7 @@ interface BorrowRecordDao {
             b.barcode AS barcode,
             b.title AS title,
             b.author AS author,
+            b.remark AS remark,
             r.school AS school,
             r.borrowerName AS borrowerName,
             r.className AS className,
@@ -84,6 +88,7 @@ interface BorrowRecordDao {
             b.barcode AS barcode,
             b.title AS title,
             b.author AS author,
+            b.remark AS remark,
             r.school AS school,
             r.borrowerName AS borrowerName,
             r.className AS className,
@@ -106,6 +111,7 @@ interface BorrowRecordDao {
             b.barcode AS barcode,
             b.title AS title,
             b.author AS author,
+            b.remark AS remark,
             r.id AS recordId,
             r.school AS school,
             r.borrowerName AS borrowerName,
@@ -125,6 +131,7 @@ interface BorrowRecordDao {
         WHERE b.title LIKE '%' || :keyword || '%'
            OR b.barcode LIKE '%' || :keyword || '%'
            OR IFNULL(b.author, '') LIKE '%' || :keyword || '%'
+           OR IFNULL(b.remark, '') LIKE '%' || :keyword || '%'
            OR IFNULL(r.borrowerName, '') LIKE '%' || :keyword || '%'
            OR IFNULL(r.school, '') LIKE '%' || :keyword || '%'
            OR IFNULL(r.className, '') LIKE '%' || :keyword || '%'

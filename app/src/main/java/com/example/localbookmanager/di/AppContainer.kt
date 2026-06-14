@@ -11,7 +11,7 @@ class AppContainer(context: Context) {
     private val bookDao = db.bookDao()
     private val borrowRecordDao = db.borrowRecordDao()
 
-    val bookRepository = BookRepository(bookDao)
+    val bookRepository = BookRepository(db, bookDao, borrowRecordDao)
     val borrowRepository = BorrowRepository(db, bookDao, borrowRecordDao)
     val dashboardRepository = DashboardRepository(bookDao, borrowRecordDao)
 }

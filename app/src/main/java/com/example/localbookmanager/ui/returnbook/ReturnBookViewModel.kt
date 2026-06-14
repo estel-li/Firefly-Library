@@ -38,6 +38,18 @@ class ReturnBookViewModel(
         localState.update { it.copy(pendingReturn = item, errorMessage = null) }
     }
 
+    fun onScannedBarcode(value: String) {
+        val barcode = value.trim()
+        val item = uiState.value.borrowedBooks.firstOrNull { it.barcode == barcode }
+        localState.update {
+            if (item != null) {
+                it.copy(pendingReturn = item, errorMessage = null)
+            } else {
+                it.copy(errorMessage = "未找到未归还图书：$barcode")
+            }
+        }
+    }
+
     fun dismissDialog() {
         localState.update { it.copy(pendingReturn = null) }
     }

@@ -15,6 +15,7 @@ data class AddBookUiState(
     val barcode: String = "",
     val title: String = "",
     val author: String = "",
+    val remark: String = "",
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null
@@ -38,6 +39,10 @@ class AddBookViewModel(
         _uiState.update { it.copy(author = value, errorMessage = null) }
     }
 
+    fun onRemarkChange(value: String) {
+        _uiState.update { it.copy(remark = value, errorMessage = null) }
+    }
+
     fun onScannedBarcode(value: String) {
         if (value.isNotBlank()) {
             _uiState.update { it.copy(barcode = value.trim(), errorMessage = null) }
@@ -48,7 +53,7 @@ class AddBookViewModel(
         val state = _uiState.value
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null, successMessage = null) }
-            when (val result = bookRepository.addBook(state.barcode, state.title, state.author)) {
+            when (val result = bookRepository.addBook(state.barcode, state.title, state.author, state.remark)) {
                 AddBookResult.Success -> {
                     _uiState.value = AddBookUiState(successMessage = "入库成功")
                 }

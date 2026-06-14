@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 data class BorrowFormState(
     val query: String = "",
     val selectedBook: BookEntity? = null,
+    val pageIndex: Int = 0,
+    val pageSize: Int = 10,
     val school: String = "",
     val borrowerName: String = "",
     val className: String = "",
@@ -30,9 +32,14 @@ data class BorrowFormState(
 )
 
 data class BorrowUiState(
-    val availableBooks: List<BookEntity> = emptyList(),
+    val allAvailableBooks: List<BookEntity> = emptyList(),
+    val filteredCount: Int = 0,
+    val visibleBooks: List<BookEntity> = emptyList(),
     val form: BorrowFormState = BorrowFormState()
 ) {
+    val pageCount: Int
+        get() = if (filteredCount == 0) 1 else ((filteredCount - 1) / form.pageSize) + 1
+
     val dueDateText: String
         get() {
             val days = form.loanDays.toIntOrNull() ?: 30
@@ -59,16 +66,50 @@ class BorrowViewModel(
             books.filter {
                 it.title.contains(keyword, ignoreCase = true) ||
                     it.barcode.contains(keyword, ignoreCase = true) ||
-                    (it.author?.contains(keyword, ignoreCase = true) == true)
+                    (it.author?.contains(keyword, ignoreCase = true) == true) ||
+                    (it.remark?.contains(keyword, ignoreCase = true) == true)
             }
         }
-        BorrowUiState(availableBooks = filtered, form = form)
+        val pageCount = if (filtered.isEmpty()) 1 else ((filtered.size - 1) / form.pageSize) + 1
+        val safePageIndex = form.pageIndex.coerceIn(0, pageCount - 1)
+        val visible = filtered.drop(safePageIndex * form.pageSize).take(form.pageSize)
+        BorrowUiState(
+            allAvailableBooks = books,
+            filteredCount = filtered.size,
+            visibleBooks = visible,
+            form = if (safePageIndex == form.pageIndex) form else form.copy(pageIndex = safePageIndex)
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BorrowUiState())
 
-    fun onQueryChange(value: String) = formState.update { it.copy(query = value) }
+    fun onQueryChange(value: String) = formState.update { it.copy(query = value, pageIndex = 0) }
 
     fun onBookSelected(book: BookEntity) = formState.update {
         it.copy(selectedBook = book, errorMessage = null)
+    }
+
+    fun onScannedBarcode(value: String) {
+        val barcode = value.trim()
+        val book = uiState.value.allAvailableBooks.firstOrNull { it.barcode == barcode }
+        formState.update {
+            if (book != null) {
+                it.copy(selectedBook = book, query = barcode, pageIndex = 0, errorMessage = null)
+            } else {
+                it.copy(errorMessage = "未找到可借图书：$barcode")
+            }
+        }
+    }
+
+    fun previousPage() {
+        formState.update { it.copy(pageIndex = (it.pageIndex - 1).coerceAtLeast(0)) }
+    }
+
+    fun nextPage() {
+        val maxPageIndex = (uiState.value.pageCount - 1).coerceAtLeast(0)
+        formState.update { it.copy(pageIndex = (it.pageIndex + 1).coerceAtMost(maxPageIndex)) }
+    }
+
+    fun onPageSizeChange(value: Int) {
+        formState.update { it.copy(pageSize = value.coerceIn(10, 50), pageIndex = 0) }
     }
 
     fun onSchoolChange(value: String) = formState.update { it.copy(school = value, errorMessage = null) }

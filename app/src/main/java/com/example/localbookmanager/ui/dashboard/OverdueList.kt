@@ -40,6 +40,9 @@ fun OverdueList(
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(item.title, fontWeight = FontWeight.SemiBold)
                         Text("条码：${item.barcode}")
+                        if (!item.remark.isNullOrBlank()) {
+                            Text("备注：${item.remark}")
+                        }
                         Text("借书人：${item.school} / ${item.borrowerName} / ${item.className}")
                         Text("应还日期：${DateUtils.formatEpochDay(item.dueDateEpochDay)}")
                         Text(

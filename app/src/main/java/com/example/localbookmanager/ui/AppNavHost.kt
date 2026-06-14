@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AssignmentReturn
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -28,6 +29,7 @@ import com.example.localbookmanager.di.AppContainer
 import com.example.localbookmanager.ui.addbook.AddBookRoute
 import com.example.localbookmanager.ui.borrow.BorrowRoute
 import com.example.localbookmanager.ui.dashboard.DashboardRoute
+import com.example.localbookmanager.ui.manage.ManageBooksRoute
 import com.example.localbookmanager.ui.returnbook.ReturnBookRoute
 import com.example.localbookmanager.ui.scanner.ScannerRoute
 
@@ -65,6 +67,7 @@ fun AppNavHost(container: AppContainer) {
                                     imageVector = when (route) {
                                         Route.Dashboard -> Icons.Outlined.Home
                                         Route.AddBook -> Icons.Outlined.Add
+                                        Route.ManageBooks -> Icons.Outlined.Inventory2
                                         Route.Borrow -> Icons.Outlined.MenuBook
                                         Route.ReturnBook -> Icons.Outlined.AssignmentReturn
                                         Route.Scanner -> Icons.Outlined.Home
@@ -99,17 +102,27 @@ fun AppNavHost(container: AppContainer) {
                     onOpenScanner = { navController.navigate(Route.Scanner.route) }
                 )
             }
-            composable(Route.Borrow.route) {
-                BorrowRoute(
+            composable(Route.ManageBooks.route) {
+                ManageBooksRoute(
                     bookRepository = container.bookRepository,
-                    borrowRepository = container.borrowRepository,
                     snackbarHostState = snackbarHostState
                 )
             }
-            composable(Route.ReturnBook.route) {
+            composable(Route.Borrow.route) { entry ->
+                BorrowRoute(
+                    bookRepository = container.bookRepository,
+                    borrowRepository = container.borrowRepository,
+                    snackbarHostState = snackbarHostState,
+                    savedStateHandle = entry.savedStateHandle,
+                    onOpenScanner = { navController.navigate(Route.Scanner.route) }
+                )
+            }
+            composable(Route.ReturnBook.route) { entry ->
                 ReturnBookRoute(
                     borrowRepository = container.borrowRepository,
-                    snackbarHostState = snackbarHostState
+                    snackbarHostState = snackbarHostState,
+                    savedStateHandle = entry.savedStateHandle,
+                    onOpenScanner = { navController.navigate(Route.Scanner.route) }
                 )
             }
             composable(Route.Scanner.route) {

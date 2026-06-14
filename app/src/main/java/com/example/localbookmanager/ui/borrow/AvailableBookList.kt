@@ -45,6 +45,9 @@ fun AvailableBookList(
                         Text(book.title, fontWeight = FontWeight.SemiBold)
                         Text("条码：${book.barcode}")
                         Text("作者：${book.author ?: "未填写"}")
+                        if (!book.remark.isNullOrBlank()) {
+                            Text("备注：${book.remark}")
+                        }
                     }
                 }
             }

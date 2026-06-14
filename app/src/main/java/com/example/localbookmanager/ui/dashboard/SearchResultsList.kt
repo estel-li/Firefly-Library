@@ -52,6 +52,9 @@ fun SearchResultsList(
                         }
                         Text("条码：${item.barcode}")
                         Text("作者：${item.author ?: "未填写"}")
+                        if (!item.remark.isNullOrBlank()) {
+                            Text("备注：${item.remark}")
+                        }
                         if (item.status != BookStatus.AVAILABLE && item.dueDateEpochDay != null) {
                             Text("借书人：${item.school} / ${item.borrowerName} / ${item.className}")
                             Text("应还日期：${DateUtils.formatEpochDay(item.dueDateEpochDay)}")

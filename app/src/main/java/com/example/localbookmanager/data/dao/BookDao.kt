@@ -3,6 +3,7 @@ package com.example.localbookmanager.data.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.example.localbookmanager.data.entity.BookEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -16,6 +17,15 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): BookEntity?
+
+    @Query("SELECT * FROM books ORDER BY createdAtEpochMillis DESC")
+    fun observeAllBooks(): Flow<List<BookEntity>>
+
+    @Update
+    suspend fun update(book: BookEntity): Int
+
+    @Query("DELETE FROM books WHERE id = :bookId")
+    suspend fun deleteById(bookId: Long): Int
 
     @Query(
         """
@@ -39,6 +49,7 @@ interface BookDao {
         WHERE title LIKE '%' || :keyword || '%'
            OR barcode LIKE '%' || :keyword || '%'
            OR IFNULL(author, '') LIKE '%' || :keyword || '%'
+           OR IFNULL(remark, '') LIKE '%' || :keyword || '%'
         ORDER BY createdAtEpochMillis DESC
         """
     )

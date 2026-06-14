@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">本地图书管理</string>
+    <string name="app_name">萤火书库</string>
+    <string name="app_name_en">Firefly Library</string>
 </resources>

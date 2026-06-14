@@ -31,14 +31,16 @@ fun DashboardRoute(
 
     DashboardScreen(
         uiState = uiState,
-        onSearchKeywordChange = viewModel::onSearchKeywordChange
+        onSearchKeywordChange = viewModel::onSearchKeywordChange,
+        onStatsListSelected = viewModel::onStatsListSelected
     )
 }
 
 @Composable
 fun DashboardScreen(
     uiState: DashboardUiState,
-    onSearchKeywordChange: (String) -> Unit
+    onSearchKeywordChange: (String) -> Unit,
+    onStatsListSelected: (StatsListType) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -52,7 +54,20 @@ fun DashboardScreen(
             }
         }
         item {
-            StatsCards(stats = uiState.stats)
+            StatsCards(
+                stats = uiState.stats,
+                selectedType = uiState.selectedStatsList,
+                onTypeSelected = onStatsListSelected
+            )
+        }
+        item {
+            StatsDetailsList(
+                selectedType = uiState.selectedStatsList,
+                availableBooks = uiState.availableBooks,
+                borrowedBooks = uiState.borrowedBooks,
+                overdueBooks = uiState.overdueBooks,
+                todayEpochDay = DateUtils.todayEpochDay()
+            )
         }
         item {
             LibrarySearchBar(
